@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a14">
+<title>AVA.RUN</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#0a0a14;color:#e2d9f3;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;max-width:430px;margin:0 auto;padding-bottom:80px;min-height:100vh}
+.header{background:linear-gradient(135deg,#1a1730,#12101f);padding:20px 18px 16px;border-bottom:1px solid #2d2650}
+.htitle{color:#c084fc;font-size:22px;font-weight:800;letter-spacing:3px;text-shadow:0 0 20px rgba(192,132,252,0.4)}
+.hsub{color:#7c6e9e;font-size:11px;letter-spacing:2px;margin-top:3px}
+.pbar{background:#1a1730;border-radius:8px;height:8px;margin-top:12px;overflow:hidden;border:1px solid #2d2650}
+.pfill{height:100%;background:linear-gradient(90deg,#7c3aed,#c084fc,#7dcfff);border-radius:8px;transition:width 1s cubic-bezier(0.4,0,0.2,1);box-shadow:0 0 10px rgba(192,132,252,0.5)}
+.ptext{color:#7c6e9e;font-size:11px;margin-top:5px;display:flex;justify-content:space-between}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(10,10,20,0.97);backdrop-filter:blur(10px);border-top:1px solid #2d2650;display:flex;z-index:100}
+.nbtn{flex:1;padding:12px 4px 16px;background:transparent;border:none;color:#7c6e9e;font-size:9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;letter-spacing:1px;transition:color 0.2s;font-family:inherit}
+.nbtn.active{color:#c084fc}
+.nicon{font-size:18px}
+.content{padding:14px 16px}
+.tab{display:none}.tab.active{display:block}
+.lbl{color:#7c6e9e;font-size:9px;letter-spacing:3px;margin-bottom:12px;text-transform:uppercase}
+.wcard{background:rgba(26,23,48,0.8);border:1px solid #2d2650;border-radius:12px;padding:13px 14px;margin-bottom:10px;cursor:pointer;transition:all 0.3s}
+.wcard.done{background:rgba(22,101,52,0.15);border-color:#166534}
+.wcard.rest{background:rgba(30,58,95,0.2);border-color:#1e3a5f}
+.wcard.milestone{background:rgba(124,58,237,0.1);border-color:#7c3aed}
+.whead{display:flex;justify-content:space-between;align-items:center;margin-bottom:0}
+.wleft{display:flex;align-items:center;gap:10px}
+.chk{width:22px;height:22px;border-radius:6px;border:2px solid #2d2650;background:transparent;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;transition:all 0.3s;color:#fff}
+.chk.checked{background:#22c55e;border-color:#22c55e;box-shadow:0 0 8px rgba(34,197,94,0.4)}
+.wnum{color:#a78bfa;font-weight:700;font-size:14px}
+.wdates{color:#7c6e9e;font-size:11px;margin-left:8px}
+.badges{display:flex;gap:6px;align-items:center}
+.badge{font-size:9px;padding:3px 8px;border-radius:20px;font-weight:600;letter-spacing:1px}
+.badge-rest{background:rgba(30,58,95,0.5);color:#67e8f9}
+.badge-milestone{background:rgba(124,58,237,0.2);color:#c084fc}
+.arrow{color:#7c6e9e;font-size:12px;margin-left:4px}
+.wdetail{display:none;margin-top:10px}
+.wdetail.open{display:block}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px}
+.rbox{border-radius:8px;padding:7px 9px}
+.rtempo{background:rgba(124,58,237,0.2)}
+.reasy{background:rgba(5,46,22,0.5)}
+.rlong{background:rgba(28,25,23,0.8)}
+.rlbl{color:#7c6e9e;font-size:8px;letter-spacing:2px;text-transform:uppercase}
+.rval{font-size:12px;font-weight:600;margin-top:2px}
+.tempo-c{color:#c084fc}.easy-c{color:#86efac}.long-c{color:#fbbf24}
+.rnote{color:#6d5a9e;font-size:9px;margin-top:1px}
+.wnotes{color:#7c6e9e;font-size:11px;margin-top:4px}
+.scard{background:rgba(26,23,48,0.8);border:1px solid #2d2650;border-radius:12px;padding:16px;margin-bottom:12px}
+.slbl{color:#7c6e9e;font-size:10px;letter-spacing:2px;margin-bottom:6px}
+.sbig{color:#c084fc;font-size:32px;font-weight:800;text-shadow:0 0 20px rgba(192,132,252,0.3)}
+.ssub{color:#7c6e9e;font-size:11px;margin-top:2px}
+.grow{display:flex;gap:6px;margin-bottom:16px}
+.daycard{background:rgba(26,23,48,0.5);border:1px solid #2d2650;border-radius:10px;padding:10px 6px;flex:1;text-align:center;transition:all 0.3s}
+.daycard.today{background:rgba(192,132,252,0.1);border-color:#7c3aed}
+.dname{font-size:10px;font-weight:700;color:#7c6e9e;margin-bottom:6px}
+.dname.today{color:#c084fc}
+.ddot{width:8px;height:8px;border-radius:50%;margin:0 auto 4px}
+.dsess{font-size:8px;color:#7c6e9e;letter-spacing:0.5px}
+.todaybox{background:rgba(26,23,48,0.8);border-radius:12px;padding:16px;margin-bottom:12px}
+.todaytitle{font-size:24px;font-weight:800;margin-bottom:8px}
+.todaydesc{color:#7c6e9e;font-size:12px;line-height:1.8}
+.prow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #1a1730;font-size:12px}
+.prow:last-child{border-bottom:none}
+.grow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #1a1730}
+.grow:last-child{border-bottom:none}
+.circcat{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.catdot{width:8px;height:8px;border-radius:50%}
+.exrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #1a1730;font-size:12px}
+.exrow:last-child{border-bottom:none}
+.exdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.rcard{padding:12px 0;border-bottom:1px solid #1a1730}
+.rcard:last-child{border-bottom:none}
+.rtitle{color:#a78bfa;font-size:13px;font-weight:700;margin-bottom:4px}
+.rdetail{color:#7c6e9e;font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="htitle">AVA.RUN</div>
+  <div class="hsub">HALF MARATHON · PT TEST · AUG 2026</div>
+  <div class="pbar"><div class="pfill" id="pfill" style="width:14%"></div></div>
+  <div class="ptext"><span id="ptext">2/14 weeks complete</span><span id="ppct">14%</span></div>
+</div>
+
+<div class="content">
+
+<div class="tab active" id="tab-plan">
+  <div class="lbl">WEEKLY PROGRESSION — TAP TO EXPAND · CHECKBOX TO COMPLETE</div>
+  <div id="weeks"></div>
+</div>
+
+<div class="tab" id="tab-today">
+  <div class="lbl">THIS WEEK</div>
+  <div class="grow" id="daygrow"></div>
+  <div class="lbl">TODAY'S SESSION</div>
+  <div id="todaysession"></div>
+  <div class="lbl">PACING GUIDE</div>
+  <div class="scard">
+    <div class="prow"><span style="color:#a78bfa">Easy Run</span><span style="color:#86efac">11:30–12:15/mi</span><span style="color:#7c6e9e;font-size:10px">Conversational</span></div>
+    <div class="prow"><span style="color:#a78bfa">Long Run</span><span style="color:#fbbf24">12:00–12:30/mi</span><span style="color:#7c6e9e;font-size:10px">Controlled</span></div>
+    <div class="prow"><span style="color:#a78bfa">Tempo</span><span style="color:#c084fc">Max sustainable</span><span style="color:#7c6e9e;font-size:10px">Push hard</span></div>
+  </div>
+</div>
+
+<div class="tab" id="tab-tempo">
+  <div class="lbl">CURRENT BEST</div>
+  <div class="scard">
+    <div class="slbl">BEST MILE PACE</div>
+    <div class="sbig">9:26/mi</div>
+    <div class="ssub">1.5mi · Jun 2, 2026 · 90°F heat</div>
+  </div>
+  <div class="lbl">PT TEST STANDARDS · FEMALE UNDER 25</div>
+  <div class="scard">
+    <div class="prow"><span style="color:#7c6e9e">Minimum pass (2mi)</span><span style="color:#86efac;font-weight:700">19:45</span></div>
+    <div class="prow"><span style="color:#7c6e9e">Maximum score (2mi)</span><span style="color:#c084fc;font-weight:700">13:25</span></div>
+  </div>
+  <div class="lbl">TEMPO PROGRESSION</div>
+  <div class="scard" id="tempogoals"></div>
+</div>
+
+<div class="tab" id="tab-circuit">
+  <div class="lbl">HOME CIRCUIT · WED & SUN · 3 ROUNDS</div>
+  <div id="circuits"></div>
+  <div class="scard" style="border-color:rgba(124,58,237,0.3)">
+    <div style="color:#c084fc;font-size:12px;font-weight:600;margin-bottom:4px">Rest between rounds</div>
+    <div style="color:#7c6e9e;font-size:12px">45–60 seconds · Do ankle work daily</div>
+  </div>
+</div>
+
+<div class="tab" id="tab-rules">
+  <div class="lbl">NON-NEGOTIABLE RULES</div>
+  <div class="scard" id="rules"></div>
+</div>
+
+</div>
+
+<div class="nav">
+  <button class="nbtn active" onclick="showTab('plan',this)"><span class="nicon">📋</span>PLAN</button>
+  <button class="nbtn" onclick="showTab('today',this)"><span class="nicon">📅</span>TODAY</button>
+  <button class="nbtn" onclick="showTab('tempo',this)"><span class="nicon">⚡</span>TEMPO</button>
+  <button class="nbtn" onclick="showTab('circuit',this)"><span class="nicon">💪</span>CIRCUIT</button>
+  <button class="nbtn" onclick="showTab('rules',this)"><span class="nicon">📌</span>RULES</button>
+</div>
+
+<script>
+const WEEKS=[
+  {w:1,d:"May 27–Jun 1",tempo:"1.5mi",tn:"9:54 ✓",easy:"2.5mi",long:"4.0mi",ln:"✓",notes:"Baseline established",type:"done"},
+  {w:2,d:"Jun 2–8",tempo:"1.5mi",tn:"9:26 ✓",easy:"2.5mi",long:"4.5mi",ln:"✓",notes:"New shoes broken in",type:"done"},
+  {w:3,d:"Jun 9–15",tempo:"2.0mi timed",tn:"",easy:"2.5mi",long:"5.0mi",ln:"",notes:"First 2mi tempo — establish baseline",type:""},
+  {w:4,d:"Jun 16–22",tempo:"2.0mi timed",tn:"",easy:"2.0mi",long:"3.5mi",ln:"",notes:"REST WEEK — absorb training",type:"rest"},
+  {w:5,d:"Jun 23–29",tempo:"2.0mi timed",tn:"",easy:"3.0mi",long:"5.5mi",ln:"",notes:"Easy run bumps up",type:""},
+  {w:6,d:"Jun 30–Jul 6",tempo:"2.0mi timed",tn:"",easy:"3.0mi",long:"6.5mi",ln:"",notes:"",type:""},
+  {w:7,d:"Jul 7–13",tempo:"2.0mi timed",tn:"",easy:"3.0mi",long:"7.5mi",ln:"",notes:"",type:""},
+  {w:8,d:"Jul 14–20",tempo:"2.0mi timed",tn:"",easy:"2.5mi",long:"5.0mi",ln:"",notes:"REST WEEK",type:"rest"},
+  {w:9,d:"Jul 21–27",tempo:"2.0mi timed",tn:"",easy:"3.5mi",long:"8.5mi",ln:"",notes:"Easy run bumps up",type:""},
+  {w:10,d:"Jul 28–Aug 3",tempo:"2.0mi timed",tn:"",easy:"3.5mi",long:"10.0mi",ln:"",notes:"DOUBLE DIGITS 🎯",type:"milestone"},
+  {w:11,d:"Aug 4–10",tempo:"2.0mi timed",tn:"",easy:"4.0mi",long:"11.0mi",ln:"",notes:"Easy run bumps up",type:""},
+  {w:12,d:"Aug 11–17",tempo:"2.0mi timed",tn:"",easy:"3.0mi",long:"7.0mi",ln:"",notes:"REST WEEK",type:"rest"},
+  {w:13,d:"Aug 18–24",tempo:"2.0mi timed",tn:"",easy:"4.5mi",long:"12.0mi",ln:"",notes:"Final long build",type:""},
+  {w:14,d:"Aug 25–31",tempo:"2.0mi timed",tn:"",easy:"3.0mi",long:"13.1mi",ln:"",notes:"HALF MARATHON 🏁",type:"milestone"},
+];
+
+const SCHEDULE=[
+  {day:"Mon",short:"Mon",session:"Rest",color:"#374151"},
+  {day:"Tue",short:"Tue",session:"Tempo Run",color:"#c084fc"},
+  {day:"Wed",short:"Wed",session:"Circuit",color:"#7aa2f7"},
+  {day:"Thu",short:"Thu",session:"Easy Run",color:"#9ece6a"},
+  {day:"Fri",short:"Fri",session:"Rest",color:"#374151"},
+  {day:"Sat",short:"Sat",session:"Long Run",color:"#e0af68"},
+  {day:"Sun",short:"Sun",session:"Circuit",color:"#7aa2f7"},
+];
+
+const TEMPO_GOALS=[
+  {wk:"Week 3",target:"Sub 19:45",note:"Baseline"},
+  {wk:"Week 5",target:"Sub 19:15",note:""},
+  {wk:"Week 7",target:"Sub 18:45",note:""},
+  {wk:"Week 9",target:"Sub 18:15",note:""},
+  {wk:"Week 11",target:"Sub 17:45",note:""},
+  {wk:"Week 14",target:"Sub 17:00",note:"Race ready"},
+];
+
+const CIRCUIT=[
+  {cat:"Shoulders",color:"#c084fc",items:["Pike pushups — 12 reps","Lateral raises (bottles/band) — 15 reps","Overhead press (band) — 12 reps"]},
+  {cat:"Upper Body",color:"#7aa2f7",items:["Pushups — 15 reps","Tricep dips on chair — 12 reps"]},
+  {cat:"Core",color:"#9ece6a",items:["Plank — 45 sec","Dead bug — 10 each side","Leg raises — 15 reps"]},
+  {cat:"Lower Body",color:"#e0af68",items:["Squats — 20 reps","Lunges — 12 each leg","Glute bridges — 15 reps","Calf raises — 20 reps"]},
+];
+
+const RULES=[
+  ["Easy days must be easy","If you can't hold a sentence you're going too fast. Slow down."],
+  ["Never skip rest weeks","Weeks 4, 8, 12 are rest weeks. This is when your body adapts."],
+  ["Long run pace is slow","12:00–12:30/mi. The long run builds endurance not speed."],
+  ["Ankle work daily","Single leg calf raises 3×15 each leg. Ankle circles daily."],
+  ["Hydrate before runs","16oz water 20-30 min before every run."],
+  ["Heat adjustment","Add 30-60 sec/mi in 85°F+. Effort over pace in SA summer."],
+  ["No mileage jumps","Long run increases by 0.5–1 mile per week max."],
+  ["Log every run","What gets measured gets improved."],
+];
+
+let completed=new Set(JSON.parse(localStorage.getItem("ava_done")||"[1,2]"));
+let expanded=new Set();
+
+function save(){localStorage.setItem("ava_done",JSON.stringify([...completed]));}
+
+function updateProgress(){
+  const pct=Math.round((completed.size/14)*100);
+  document.getElementById("pfill").style.width=pct+"%";
+  document.getElementById("ptext").textContent=completed.size+"/14 weeks complete";
+  document.getElementById("ppct").textContent=pct+"%";
+}
+
+function renderWeeks(){
+  const c=document.getElementById("weeks");
+  c.innerHTML="";
+  WEEKS.forEach(wk=>{
+    const done=completed.has(wk.w);
+    const isExp=expanded.has(wk.w);
+    const div=document.createElement("div");
+    div.className="wcard"+(done?" done":"")+(wk.type==="rest"?" rest":"")+(wk.type==="milestone"?" milestone":"");
+    div.innerHTML=`
+      <div class="whead">
+        <div class="wleft">
+          <div class="chk${done?" checked":""}" id="chk${wk.w}">${done?"✓":""}</div>
+          <div><span class="wnum">Week ${wk.w}</span><span class="wdates">${wk.d}</span></div>
+        </div>
+        <div class="badges">
+          ${wk.type==="rest"?'<span class="badge badge-rest">REST</span>':""}
+          ${wk.type==="milestone"?'<span class="badge badge-milestone">MILESTONE</span>':""}
+          <span class="arrow">${isExp?"▲":"▼"}</span>
+        </div>
+      </div>
+      <div class="wdetail${isExp?" open":""}">
+        <div class="grid3">
+          <div class="rbox rtempo"><div class="rlbl">TEMPO</div><div class="rval tempo-c">${wk.tempo}</div>${wk.tn?`<div class="rnote">${wk.tn}</div>`:""}</div>
+          <div class="rbox reasy"><div class="rlbl">EASY</div><div class="rval easy-c">${wk.easy}</div></div>
+          <div class="rbox rlong"><div class="rlbl">LONG</div><div class="rval long-c">${wk.long}</div>${wk.ln?`<div class="rnote">${wk.ln}</div>`:""}</div>
+        </div>
+        ${wk.notes?`<div class="wnotes">${wk.notes}</div>`:""}
+      </div>`;
+    div.querySelector(".chk").addEventListener("click",e=>{
+      e.stopPropagation();
+      completed.has(wk.w)?completed.delete(wk.w):completed.add(wk.w);
+      save(); updateProgress(); renderWeeks();
+    });
+    div.addEventListener("click",()=>{
+      expanded.has(wk.w)?expanded.delete(wk.w):expanded.add(wk.w);
+      renderWeeks();
+    });
+    c.appendChild(div);
+  });
+}
+
+function renderToday(){
+  const days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const today=days[new Date().getDay()];
+  const grow=document.getElementById("daygrow");
+  grow.innerHTML="";
+  SCHEDULE.forEach(s=>{
+    const isToday=s.short===today;
+    const d=document.createElement("div");
+    d.className="daycard"+(isToday?" today":"");
+    d.innerHTML=`<div class="dname${isToday?" today":""}">${s.short}</div><div class="ddot" style="background:${s.color}"></div><div class="dsess">${s.session.split(" ")[0]}</div>`;
+    grow.appendChild(d);
+  });
+  const ts=document.getElementById("todaysession");
+  const todaySched=SCHEDULE.find(s=>s.short===today);
+  const descs={
+    "Tempo Run":"2.0 miles timed · Push hard<br>Start controlled · Empty tank last 0.5mi<br>Goal: beat your last time",
+    "Easy Run":"2.5–3.0 miles · Conversational pace<br>11:30–12:15/mi · Full sentences throughout",
+    "Long Run":"Progressive distance · 12:00–12:30/mi<br>Never gasping · Build endurance not speed",
+    "Circuit":"3 rounds · 45-60 sec rest between rounds<br>Shoulders, upper body, core, lower body",
+    "Rest":"Full rest day · Let your body adapt<br>Ankle circles + calf raises optional",
+  };
+  ts.innerHTML=`<div class="todaybox" style="border:1px solid ${todaySched.color}30"><div class="todaytitle" style="color:${todaySched.color};text-shadow:0 0 15px ${todaySched.color}40">${todaySched.session}</div><div class="todaydesc">${descs[todaySched.session]||"Rest and recover"}</div></div>`;
+}
+
+function renderTempo(){
+  const c=document.getElementById("tempogoals");
+  c.innerHTML="";
+  TEMPO_GOALS.forEach(g=>{
+    const d=document.createElement("div");
+    d.className="grow";
+    d.innerHTML=`<span style="color:#7c6e9e;font-size:12px">${g.wk}</span><span style="color:#c084fc;font-weight:700;font-size:15px">${g.target}</span>${g.note?`<span style="color:#7c6e9e;font-size:10px">${g.note}</span>`:"<span></span>"}`;
+    c.appendChild(d);
+  });
+}
+
+function renderCircuit(){
+  const c=document.getElementById("circuits");
+  c.innerHTML="";
+  CIRCUIT.forEach(circ=>{
+    const card=document.createElement("div");
+    card.className="scard";
+    card.style.marginBottom="10px";
+    card.innerHTML=`<div class="circcat"><div class="catdot" style="background:${circ.color};box-shadow:0 0 8px ${circ.color}"></div><span style="color:${circ.color}">${circ.cat}</span></div>`+
+      circ.items.map(ex=>`<div class="exrow"><div class="exdot" style="background:${circ.color}"></div>${ex}</div>`).join("");
+    c.appendChild(card);
+  });
+}
+
+function renderRules(){
+  const c=document.getElementById("rules");
+  c.innerHTML="";
+  RULES.forEach(([t,d])=>{
+    const div=document.createElement("div");
+    div.className="rcard";
+    div.innerHTML=`<div class="rtitle">${t}</div><div class="rdetail">${d}</div>`;
+    c.appendChild(div);
+  });
+}
+
+function showTab(name,btn){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.querySelectorAll(".nbtn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("tab-"+name).classList.add("active");
+  btn.classList.add("active");
+}
+
+renderWeeks();
+renderToday();
+renderTempo();
+renderCircuit();
+renderRules();
+updateProgress();
+</script>
+</body>
+</html>
